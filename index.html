@@ -49,6 +49,9 @@
         <h2>Date Calculator</h2>
         <label>
             <input type="checkbox" id="useToday" checked> Use today's date as start
+        </label><be>
+		<label>
+            <input type="checkbox" id="endToday"> Use today's date as end
         </label><br>
         <input type="date" id="startDate" disabled>
         <input type="date" id="endDate" value="2025-11-28">
@@ -60,8 +63,9 @@
     <script>
         function calculateDifference() {
             const useToday = document.getElementById('useToday').checked;
-            const startDate = useToday ? new Date() : new Date(document.getElementById('startDate').value);
-            const endDate = new Date(document.getElementById('endDate').value);
+			const endToday = document.getElementById('endToday').checked;
+            const startDate = useToday ? new Date() : new Date(document.getElementById('startDate').value); 
+			const endDate = endToday ? new Date() : new Date(document.getElementById('endDate').value);
             const resultDiv = document.getElementById('result');
 
             if (!endDate || (!useToday && !startDate)) {
@@ -74,17 +78,32 @@
             const weeks = Math.floor(diffDays / 7);
             const remainingDaysAfterWeeks = diffDays % 7;
             const months = Math.floor(diffDays / 30.42);
-            const remainingDaysAfterMonths = Math.round(diffDays - (months * 30.42));
-
+			const years = Math.floor(diffDays / 365);
+            const remainingMonthsAfterYears = Math.floor((diffDays - (years * 365)) / 30.42);
+            const remainingDaysAfterYears = Math.round(diffDays - (years * 365) - (remainingMonthsAfterYears * 30.42));
+          
             resultDiv.innerHTML = `
-                ${diffDays} days<br>
+                ${diffDays} days<br> 
                 ${weeks} weeks and ${remainingDaysAfterWeeks} days<br>
-                ${months} months and ${remainingDaysAfterMonths} days
-            `;
+                ${months} months and ${Math.round(diffDays - (months * 30.42))} days<br> 
+                ${years} years, ${remainingMonthsAfterYears} months, ${remainingDaysAfterYears} days
+            `;  
         }
 
         document.getElementById('useToday').addEventListener('change', function() {
             document.getElementById('startDate').disabled = this.checked;
+			calculateDifference();
+        });
+
+		document.getElementById('endToday').addEventListener('change', function() {
+            const endDateInput = document.getElementById('endDate');
+            endDateInput.disabled = this.checked;
+            if (this.checked) {
+                endDateInput.value = new Date().toISOString().split('T')[0];
+            } else {
+                endDateInput.value = '2025-11-28';
+            }
+            calculateDifference();
         });
 
         window.onload = calculateDifference;
